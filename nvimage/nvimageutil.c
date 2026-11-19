@@ -985,6 +985,8 @@ restart:
         meta->width = xcontext->encParams.inputWidth;
         meta->height = xcontext->encParams.inputHeight;
         memcpy(meta->data, lockParams.bitstreamBufferPtr, lockParams.bitstreamSizeInBytes);
+        if (lockParams.pictureType != NV_ENC_PIC_TYPE_IDR)
+                GST_BUFFER_FLAG_SET (nvimage, GST_BUFFER_FLAG_DELTA_UNIT);
         if(xcontext->out)
                 fwrite(meta->data, 1, meta->size, xcontext->out);
 
