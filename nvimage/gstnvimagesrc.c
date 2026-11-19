@@ -40,10 +40,6 @@
 #endif
 #include "gstnvimagesrc.h"
 
-#include <string.h>
-#include <stdlib.h>
-#include <unistd.h>
-
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 
@@ -136,7 +132,6 @@ gst_nvimage_src_start (GstBaseSrc * basesrc)
         GstNVimageSrc *s = GST_NVIMAGE_SRC (basesrc);
 
         s->last_frame_no = -1;
-        s->frame = 0;
 
         if (!nvimage_load_libraries ()) {
                 GST_ELEMENT_ERROR (s, LIBRARY, INIT,
@@ -153,7 +148,6 @@ gst_nvimage_src_stop (GstBaseSrc * basesrc)
 {
         GstNVimageSrc *src = GST_NVIMAGE_SRC (basesrc);
 
-        src->frame = 0;
         nvimageutil_xcontext_clear_r (src->xcontext);
         src->xcontext = NULL;
         return TRUE;
@@ -191,10 +185,6 @@ gst_nvimage_src_create (GstPushSrc * bs, GstBuffer ** buf)
         if (s->fps_n <= 0 || s->fps_d <= 0) {
                 GST_DEBUG_OBJECT (s, "Flow not negotiated, fps == 0");
                 return GST_FLOW_NOT_NEGOTIATED;     /* FPS must be > 0 */
-        }
-
-        if (s->frame == 0) {
-                sleep(2);
         }
 
         /* Now, we might need to wait for the next multiple of the fps
@@ -287,8 +277,6 @@ gst_nvimage_src_create (GstPushSrc * bs, GstBuffer ** buf)
         GST_DEBUG_OBJECT (s, "Sending frame time %"
                         GST_TIME_FORMAT " duration %ld next frame = %" G_GINT64_FORMAT " prev = %"
                         G_GINT64_FORMAT, GST_TIME_ARGS(pts+s->last_frame_no), dur, next_frame_no, s->last_frame_no);
-
-        s->frame++;
 
         return GST_FLOW_OK;
 }
@@ -570,7 +558,6 @@ gst_nvimage_src_init (GstNVimageSrc * nvimagesrc)
         nvimagesrc->show_pointer = TRUE;
         nvimagesrc->bitrate = 2000000;
         nvimagesrc->keyframe = TRUE;
-        nvimagesrc->frame = 0;
 }
 
 static gboolean

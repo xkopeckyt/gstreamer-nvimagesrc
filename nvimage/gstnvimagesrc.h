@@ -58,7 +58,6 @@ struct _GstNVimageSrc
   /* for framerate sync */
   GstClockID clock_id;
   gint64 last_frame_no;
-  gint64 frame;
 
   gboolean show_pointer;
 
