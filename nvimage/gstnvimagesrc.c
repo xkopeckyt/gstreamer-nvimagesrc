@@ -540,7 +540,7 @@ gst_nvimage_src_class_init (GstNVimageSrcClass * klass)
                                                 G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 
         g_object_class_install_property (gc, PROP_BITRATE,
-                                                g_param_spec_uint ("bitrate", "videobitrate", "Desired video bitrate",
+                                                g_param_spec_uint ("bitrate", "Bitrate", "Target bitrate of the encoded video in bits per second",
                                                 0, G_MAXINT, 0, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 
         gst_element_class_set_static_metadata (ec, "NVimage video source",
