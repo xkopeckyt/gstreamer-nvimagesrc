@@ -102,7 +102,6 @@ enum
         PROP_DISPLAY_NAME,
         PROP_SHOW_POINTER,
         PROP_BITRATE,
-        PROP_FPS,
 };
 
 #define gst_nvimage_src_parent_class parent_class
@@ -298,7 +297,6 @@ static void
 gst_nvimage_src_set_property (GObject * object, guint prop_id, const GValue * value, GParamSpec * pspec)
 {
         GstNVimageSrc *src = GST_NVIMAGE_SRC (object);
-        gdouble fps;
 
         switch (prop_id) {
                 case PROP_DISPLAY_NAME:
@@ -310,16 +308,6 @@ gst_nvimage_src_set_property (GObject * object, guint prop_id, const GValue * va
                         break;
                 case PROP_BITRATE:
                         src->bitrate = g_value_get_uint (value);
-                        break;
-                case PROP_FPS:
-                        fps = g_value_get_double(value);
-                        if (fps == (guint)fps) {
-                                src->fps_n = (guint)fps;
-                                src->fps_d = 1;
-                        } else {
-                                src->fps_n = fps*1000;
-                                src->fps_d = 1000;
-                        }
                         break;
                 default:
                         G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -345,9 +333,6 @@ gst_nvimage_src_get_property (GObject * object, guint prop_id, GValue * value, G
                         break;
                 case PROP_BITRATE:
                         g_value_set_uint (value, src->bitrate);
-                        break;
-                case PROP_FPS:
-                        g_value_set_double(value, ((double)src->fps_n) / src->fps_d);
                         break;
                 default:
                         G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -557,10 +542,6 @@ gst_nvimage_src_class_init (GstNVimageSrcClass * klass)
         g_object_class_install_property (gc, PROP_BITRATE,
                                                 g_param_spec_uint ("bitrate", "videobitrate", "Desired video bitrate",
                                                 0, G_MAXINT, 0, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
-
-        g_object_class_install_property (gc, PROP_FPS,
-                                                g_param_spec_double ("fps", "fps", "Desired grabbing fps",
-                                                0, 1000, 0, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 
         gst_element_class_set_static_metadata (ec, "NVimage video source",
                                               "Source/Video",
