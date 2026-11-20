@@ -44,7 +44,7 @@ static void nvimageutil_probe_codecs (GstXContext *xcontext);
 GType
 gst_meta_nvimage_api_get_type (void)
 {
-        static volatile GType type;
+        static GType type;
         static const gchar *tags[] = { "memory", NULL };
 
         if (g_once_init_enter (&type)) {
@@ -441,16 +441,16 @@ nvimageutil_config_av1 (NV_ENC_CONFIG *cfg)
         av1->idrPeriod = 0;
 }
 
-static GUID
+static const GUID *
 nvimageutil_codec_guid (GstNVimageCodec codec)
 {
         switch (codec) {
                 case GST_NVIMAGE_CODEC_AV1:
-                        return NV_ENC_CODEC_AV1_GUID;
+                        return &NV_ENC_CODEC_AV1_GUID;
                 case GST_NVIMAGE_CODEC_H265:
-                        return NV_ENC_CODEC_HEVC_GUID;
+                        return &NV_ENC_CODEC_HEVC_GUID;
                 default:
-                        return NV_ENC_CODEC_H264_GUID;
+                        return &NV_ENC_CODEC_H264_GUID;
         }
 }
 
@@ -481,10 +481,10 @@ nvimageutil_probe_codecs (GstXContext *xcontext)
         }
 
         for (guint c = 0; c < G_N_ELEMENTS (nvenc_codecs); c++) {
-                GUID guid = nvimageutil_codec_guid (nvenc_codecs[c]);
+                const GUID *guid = nvimageutil_codec_guid (nvenc_codecs[c]);
 
                 for (uint32_t i = 0; i < n; i++) {
-                        if (memcmp (&guids[i], &guid, sizeof (GUID)) == 0) {
+                        if (memcmp (&guids[i], guid, sizeof (GUID)) == 0) {
                                 xcontext->codecs |= 1 << nvenc_codecs[c];
                                 break;
                         }
@@ -637,7 +637,7 @@ nvimageutil_fbccontext_get(GstXContext *xcontext, GstElement *parent)
                 return FALSE;
         }
 
-        encodeGuid = nvimageutil_codec_guid (xcontext->codec);
+        encodeGuid = *nvimageutil_codec_guid (xcontext->codec);
 
         memset(&presetConfig, 0, sizeof(presetConfig));
 
