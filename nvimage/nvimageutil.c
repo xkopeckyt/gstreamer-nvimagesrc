@@ -366,7 +366,6 @@ nvimageutil_xcontext_get (GstXContext *xcontext, GstElement * parent, const gcha
         xcontext->fps_n = 30;
         xcontext->fps_d = 1;
         xcontext->bitrate = 2000000;
-        xcontext->goplen = 10;
         xcontext->show_pointer = 0;
 
         if (!nvimageutil_fbccontext_get(xcontext, parent)) {
@@ -1009,31 +1008,4 @@ wrap:
         meta->parent = gst_object_ref (parent);
 
         return nvimage;
-}
-
-/* This function destroys a GstNVimageBuffer handling XShm availability */
-void
-gst_nvimageutil_nvimage_destroy (GstXContext * xcontext, GstBuffer * nvimage)
-{
-        GstMetaNVimage *meta;
-
-        meta = GST_META_NVIMAGE_GET (nvimage);
-
-        /* We might have some buffers destroyed after changing state to NULL */
-        if (!xcontext)
-                goto beach;
-
-        g_return_if_fail (nvimage != NULL);
-
-        g_free(meta->data);
-        meta->data = NULL;
-        meta->size = 0;
-beach:
-        if (meta->parent) {
-                /* Release the ref to our parent */
-                gst_object_unref (meta->parent);
-                meta->parent = NULL;
-        }
-
-        return;
 }

@@ -111,7 +111,6 @@ struct _GstXContext {
 
   guint fps_n;                  
   guint fps_d;                 
-  gint goplen;
   guint bitrate;
   gboolean show_pointer;
 
@@ -176,9 +175,6 @@ const GstMetaInfo * gst_meta_nvimage_get_info (void);
 
 GstBuffer * gst_nvimageutil_nvimage_new_r (GstXContext * xcontext, GstElement * parent,
   GstNVimageCodec codec, guint fps_n, guint fps_d, gint bitrate, gboolean show_pointer, gint forcekeyframe, gint64 frame, gint64 ts);
-
-void gst_nvimageutil_nvimage_destroy (GstXContext * xcontext, GstBuffer * nvimage);
-
 
 G_END_DECLS 
 

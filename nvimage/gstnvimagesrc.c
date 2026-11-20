@@ -118,9 +118,6 @@ gst_nvimage_src_open_display (GstNVimageSrc * s, const gchar * name)
         s->width = s->xcontext->width;
         s->height = s->xcontext->height;
 
-        if (s->xcontext == NULL)
-                return FALSE;
-
         return TRUE;
 }
 
@@ -173,7 +170,7 @@ gst_nvimage_src_create (GstPushSrc * bs, GstBuffer ** buf)
         GstNVimageSrc *s = GST_NVIMAGE_SRC (bs);
         GstBuffer *image;
         GstClockTime base_time;
-        GstClockTime next_capture_ts, pts;
+        GstClockTime next_capture_ts;
         GstClockTime dur;
         gint64 next_frame_no;
 	gint32 _keyframe;
@@ -197,8 +194,7 @@ gst_nvimage_src_create (GstPushSrc * bs, GstBuffer ** buf)
         }
 
         base_time = GST_ELEMENT_CAST (s)->base_time;
-        pts = next_capture_ts = gst_clock_get_time (GST_ELEMENT_CLOCK (s));
-        next_capture_ts -= base_time;
+        next_capture_ts = gst_clock_get_time (GST_ELEMENT_CLOCK (s)) - base_time;
 
         /* Figure out which 'frame number' position we're at, based on the cur time
          * and frame rate */
@@ -243,7 +239,6 @@ gst_nvimage_src_create (GstPushSrc * bs, GstBuffer ** buf)
                 /* Frame duration is from now until the next expected capture time */
                 dur = next_frame_ts - next_capture_ts;
         }
-        //dur = gst_util_uint64_scale_int (GST_SECOND, s->fps_d, s->fps_n);
         s->last_frame_no = next_frame_no;
         GST_OBJECT_UNLOCK (s);
 
@@ -268,13 +263,13 @@ gst_nvimage_src_create (GstPushSrc * bs, GstBuffer ** buf)
         }
 
         *buf = image;
-        GST_BUFFER_DTS (*buf) = GST_CLOCK_TIME_NONE; //pts+s->last_frame_no;
-        GST_BUFFER_PTS (*buf) = next_capture_ts; //pts+s->last_frame_no; // next_capture_ts;
+        GST_BUFFER_DTS (*buf) = GST_CLOCK_TIME_NONE;
+        GST_BUFFER_PTS (*buf) = next_capture_ts;
         GST_BUFFER_DURATION (*buf) = dur;
 
-        GST_DEBUG_OBJECT (s, "Sending frame time %"
-                        GST_TIME_FORMAT " duration %ld next frame = %" G_GINT64_FORMAT " prev = %"
-                        G_GINT64_FORMAT, GST_TIME_ARGS(pts+s->last_frame_no), dur, next_frame_no, s->last_frame_no);
+        GST_DEBUG_OBJECT (s, "Sending frame %" G_GINT64_FORMAT " time %" GST_TIME_FORMAT
+                        " duration %" GST_TIME_FORMAT, next_frame_no,
+                        GST_TIME_ARGS (next_capture_ts), GST_TIME_ARGS (dur));
 
         return GST_FLOW_OK;
 }
@@ -324,12 +319,6 @@ gst_nvimage_src_get_property (GObject * object, guint prop_id, GValue * value, G
                         G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
                         break;
         }
-}
-
-static void
-gst_nvimage_src_dispose (GObject * object)
-{
-        G_OBJECT_CLASS (parent_class)->dispose (object);
 }
 
 static void
@@ -513,7 +502,6 @@ gst_nvimage_src_class_init (GstNVimageSrcClass * klass)
 
         gc->set_property = gst_nvimage_src_set_property;
         gc->get_property = gst_nvimage_src_get_property;
-        gc->dispose = gst_nvimage_src_dispose;
         gc->finalize = gst_nvimage_src_finalize;
 
         g_object_class_install_property (gc, PROP_DISPLAY_NAME,
