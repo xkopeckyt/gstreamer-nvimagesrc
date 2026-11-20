@@ -20,8 +20,6 @@
 #ifndef __GST_NVIMAGEUTIL_H__
 #define __GST_NVIMAGEUTIL_H__
 
-#include <stdio.h>
-
 #include <gmodule.h>
 
 #include <gst/gst.h>
@@ -34,7 +32,6 @@
 
 
 #include "NvFBC.h"
-#include "NvFBCUtils.h"
 #include "nvEncodeAPI.h"
 
 G_BEGIN_DECLS
@@ -141,8 +138,6 @@ struct _GstXContext {
   pthread_cond_t cond_in;
   pthread_cond_t cond_out;
   GstXThreadCall funcdata;
-
-  FILE *out;
 };
 
 gboolean nvimage_load_libraries(void);

@@ -46,8 +46,6 @@
 #include <gst/gst.h>
 #include <gst/video/video.h>
 
-#include "gst/glib-compat-private.h"
-
 GST_DEBUG_CATEGORY (gst_debug_nvimage_src);
 #define GST_CAT_DEFAULT gst_debug_nvimage_src
 

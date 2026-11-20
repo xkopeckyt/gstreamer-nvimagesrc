@@ -23,8 +23,6 @@
 
 #include "nvimageutil.h"
 #include <pthread.h>
-#include <stdio.h>
-#include <unistd.h>
 
 GST_DEBUG_CATEGORY_EXTERN (gst_debug_nvimage_src);
 #define GST_CAT_DEFAULT gst_debug_nvimage_src
@@ -747,8 +745,6 @@ nvimageutil_fbccontext_get(GstXContext *xcontext, GstElement *parent)
         xcontext->encParams.pictureStruct = NV_ENC_PIC_STRUCT_FRAME;
         xcontext->encParams.outputBitstream = bitstreamBufferParams.bitstreamBuffer;
 
-        //xcontext->out = fopen("/tmp/output.h264", "wb");
-
         return TRUE;
 
 }
@@ -799,9 +795,6 @@ nvimageutil_fbccontext_clear(GstXContext *xcontext) {
                         GST_WARNING ("Cannot destroy fbc handle %d", fbcStatus);
                 }
         }
-
-        if(xcontext->out)
-                fclose(xcontext->out);
 
         memset(&xcontext->pFn, 0, sizeof(xcontext->pFn));
         xcontext->fbcHandle = 0;
@@ -987,8 +980,6 @@ restart:
         memcpy(meta->data, lockParams.bitstreamBufferPtr, lockParams.bitstreamSizeInBytes);
         if (lockParams.pictureType != NV_ENC_PIC_TYPE_IDR)
                 GST_BUFFER_FLAG_SET (nvimage, GST_BUFFER_FLAG_DELTA_UNIT);
-        if(xcontext->out)
-                fwrite(meta->data, 1, meta->size, xcontext->out);
 
         encStatus = xcontext->pEncFn.nvEncUnlockBitstream(xcontext->encoder, xcontext->outputBuffer);
 
