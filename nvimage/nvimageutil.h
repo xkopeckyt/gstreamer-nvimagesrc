@@ -1,5 +1,7 @@
 /* GStreamer
  * Copyright (C) <2005> Luca Ognibene <luogni@tin.it>
+ * Copyright (C) 2024 Lukas Hejtmanek <xhejtman@gmail.com>
+ * Copyright (C) 2026 Tomas Kopecky <541681@mail.muni.cz>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -70,34 +72,9 @@ typedef struct {
         gboolean inputvalid;
 } GstXThreadCall;
 
-/* Global X Context stuff */
-/**
- * GstXContext:
- * @disp: the X11 Display of this context
- * @screen: the default Screen of Display @disp
- * @visual: the default Visual of Screen @screen
- * @root: the root Window of Display @disp
- * @white: the value of a white pixel on Screen @screen
- * @black: the value of a black pixel on Screen @screen
- * @depth: the color depth of Display @disp
- * @bpp: the number of bits per pixel on Display @disp
- * @endianness: the endianness of image bytes on Display @disp
- * @width: the width in pixels of Display @disp
- * @height: the height in pixels of Display @disp
- * @widthmm: the width in millimeters of Display @disp
- * @heightmm: the height in millimeters of Display @disp
- * @par_n: the pixel aspect ratio numerator calculated from @width, @widthmm
- * and @height,
- * @par_d: the pixel aspect ratio denumerator calculated from @width, @widthmm
- * and @height,
- * @heightmm ratio
- * @use_xshm: used to known wether of not XShm extension is usable or not even
- * if the Extension is present
- * @caps: the #GstCaps that Display @disp can accept
- *
- * Structure used to store various information collected/calculated for a
- * Display.
- */
+/* Per-element state: the X display and GLX context used by NVFBC, the NVFBC
+ * capture session, the NVENC encoder, and the worker thread that makes all
+ * NVIDIA calls (they must all come from the same thread). */
 struct _GstXContext {
   Display *disp;
 
@@ -110,7 +87,7 @@ struct _GstXContext {
   void *sysBuffer;              /* NVFBC system-memory frame, raw mode only */
 
   guint fps_n;                  
-  guint fps_d;                 
+  guint fps_d;
   guint bitrate;
   gboolean show_pointer;
 
@@ -146,18 +123,8 @@ void nvimageutil_xcontext_clear_r (GstXContext *xcontext);
 
 gboolean nvimageutil_codec_supported (GstXContext *xcontext, GstNVimageCodec codec);
 
-/* custom nvimagesrc buffer, copied from nvimagesink */
-
-/**
- * GstMetaNVimage:
- * @parent: a reference to the element we belong to
- * @nvimage: the NVimage of this buffer
- * @width: the width in pixels of NVimage @nvimage
- * @height: the height in pixels of NVimage @nvimage
- * @size: the size in bytes of NVimage @nvimage
- *
- * Extra data attached to buffers containing additional information about an NVimage.
- */
+/* Attached to every output buffer: the frame data (raw BGRx or the encoded
+ * bitstream), its size and resolution, and a reference to the element. */
 struct _GstMetaNVimage {
   GstMeta meta;
 

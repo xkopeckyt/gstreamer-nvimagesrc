@@ -1,6 +1,8 @@
 /* GStreamer
  *
  * Copyright (C) 2006 Zaheer Merali <zaheerabbas at merali dot org>
+ * Copyright (C) 2024 Lukas Hejtmanek <xhejtman@gmail.com>
+ * Copyright (C) 2026 Tomas Kopecky <541681@mail.muni.cz>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -22,17 +24,38 @@
  * SECTION:element-nvimagesrc
  * @title: nvimagesrc
  *
- * This element captures your X Display and creates raw RGB video.  It uses
- * the XDamage extension if available to only capture areas of the screen that
- * have changed since the last frame.  It uses the XFixes extension if
- * available to also capture your mouse pointer.  By default it will fixate to
- * 25 frames per second.
+ * This element captures the whole X11 screen on NVIDIA GPUs using the NVIDIA
+ * Frame Buffer Capture API (NVFBC). The frames are either output as raw video
+ * or encoded on the GPU with NVENC.
+ *
+ * The output format is selected by caps negotiation with the downstream
+ * element: `video/x-raw` (BGRx), `video/x-h264`, `video/x-h265` or
+ * `video/x-av1`. Only the codecs supported by the GPU are offered.
+ *
+ * The framerate is negotiated the same way, for example with a capsfilter
+ * such as `video/x-h264,framerate=60/1`. If downstream does not request a
+ * framerate, 25 frames per second are used.
  *
  * ## Example pipelines
  * |[
- * gst-launch-1.0 nvimagesrc ! video/x-raw,framerate=5/1 ! videoconvert ! theoraenc ! oggmux ! filesink location=desktop.ogg
- * ]| Encodes your X display to an Ogg theora video at 5 frames per second.
+ * gst-launch-1.0 -e nvimagesrc ! h264parse ! mp4mux ! \
+ *     filesink location=desktop.mp4
+ * ]|
+ * Records the screen to an MP4 file encoded with H.264.
  *
+ * |[
+ * gst-launch-1.0 -e nvimagesrc ! video/x-h265,framerate=60/1 ! h265parse ! \
+ *     matroskamux ! filesink location=desktop.mkv
+ * ]|
+ * Records the screen at 60 frames per second to an MKV file encoded with
+ * H.265.
+ *
+ * |[
+ * gst-launch-1.0 nvimagesrc ! videoconvert ! autovideosink
+ * ]|
+ * Shows the screen as raw video, without encoding.
+ *
+ * Since: 1.30
  */
 
 #ifdef HAVE_CONFIG_H
@@ -510,7 +533,7 @@ gst_nvimage_src_class_init (GstNVimageSrcClass * klass)
 
         g_object_class_install_property (gc, PROP_SHOW_POINTER,
                                                 g_param_spec_boolean ("show-pointer", "Show Mouse Pointer",
-                                                "Show mouse pointer (if XFixes extension enabled)", TRUE,
+                                                "Show mouse pointer", TRUE,
                                                 G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 
         g_object_class_install_property (gc, PROP_BITRATE,
@@ -520,7 +543,7 @@ gst_nvimage_src_class_init (GstNVimageSrcClass * klass)
         gst_element_class_set_static_metadata (ec, "NVimage video source",
                                               "Source/Video",
                                               "Creates a screenshot video stream as raw, H.264, H.265 or AV1 video",
-                                              "Lukas Hejtmanek <xhejtman@gmail.com>");
+                                              "Lukas Hejtmanek <xhejtman@gmail.com>, Tomas Kopecky <541681@mail.muni.cz>");
         gst_element_class_add_static_pad_template (ec, &t);
 
         bc->fixate = gst_nvimage_src_fixate;

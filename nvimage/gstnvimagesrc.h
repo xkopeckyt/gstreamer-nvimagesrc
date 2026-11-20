@@ -1,5 +1,7 @@
-/* screenshotsrc: Screenshot plugin for GStreamer
- * 
+/* GStreamer
+ * Copyright (C) 2024 Lukas Hejtmanek <xhejtman@gmail.com>
+ * Copyright (C) 2026 Tomas Kopecky <541681@mail.muni.cz>
+ *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
  * License as published by the Free Software Foundation; either

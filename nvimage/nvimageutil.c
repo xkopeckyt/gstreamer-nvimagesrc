@@ -1,5 +1,7 @@
 /* GStreamer
  * Copyright (C) <2005> Luca Ognibene <luogni@tin.it>
+ * Copyright (C) 2024 Lukas Hejtmanek <xhejtman@gmail.com>
+ * Copyright (C) 2026 Tomas Kopecky <541681@mail.muni.cz>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -856,7 +858,9 @@ gst_nvimagesrc_buffer_dispose (GstBuffer * nvimage)
         return ret;
 }
 
-/* This function handles GstNVimageSrcBuffer creation depending on XShm availability */
+/* Grabs one frame with NVFBC, encodes it with NVENC (or copies it as raw
+ * video) and returns it as a GstBuffer. The NVFBC/NVENC sessions are
+ * recreated first if the codec, framerate, bitrate or pointer setting changed. */
 static GstBuffer *
 gst_nvimageutil_nvimage_new (GstXContext * xcontext, GstElement * parent, GstNVimageCodec codec,
         guint fps_n, guint fps_d, gint bitrate, gboolean show_pointer, gint forcekeyframe, gint64 frame, gint64 ts)
