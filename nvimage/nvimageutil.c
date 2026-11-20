@@ -127,7 +127,7 @@ worker_thread(void *arg) {
         GstBuffer *buf;
         while(!xcontext->finish) {
                 pthread_mutex_lock(&xcontext->mutex_in);
-                if(! xcontext->funcdata.inputvalid) {
+                while(! xcontext->funcdata.inputvalid) {
                         pthread_cond_wait(&xcontext->cond_in, &xcontext->mutex_in);
                 }
                 xcontext->funcdata.inputvalid = 0;                
@@ -200,7 +200,7 @@ nvimageutil_xcontext_get_r(GstElement * parent, const gchar * display_name)
         pthread_cond_signal(&xcontext->cond_in);
         pthread_mutex_unlock(&xcontext->mutex_in);
         pthread_mutex_lock(&xcontext->mutex_out);
-        if(xcontext->funcdata.retvalid == 0) {
+        while(xcontext->funcdata.retvalid == 0) {
                 pthread_cond_wait(&xcontext->cond_out, &xcontext->mutex_out);
         }
         ret = xcontext->funcdata.retval.b;
@@ -230,7 +230,7 @@ nvimageutil_xcontext_clear_r (GstXContext * xcontext)
         pthread_mutex_unlock(&xcontext->mutex_in);
         pthread_cond_signal(&xcontext->cond_in);
         pthread_mutex_lock(&xcontext->mutex_out);
-        if(xcontext->funcdata.retvalid == 0) {
+        while(xcontext->funcdata.retvalid == 0) {
                 pthread_cond_wait(&xcontext->cond_out, &xcontext->mutex_out);
         }
         pthread_mutex_unlock(&xcontext->mutex_out);
@@ -266,7 +266,7 @@ gst_nvimageutil_nvimage_new_r (GstXContext * xcontext, GstElement * parent, GstN
         pthread_mutex_unlock(&xcontext->mutex_in);
         pthread_cond_signal(&xcontext->cond_in);
         pthread_mutex_lock(&xcontext->mutex_out);
-        if(xcontext->funcdata.retvalid == 0) {
+        while(xcontext->funcdata.retvalid == 0) {
                 pthread_cond_wait(&xcontext->cond_out, &xcontext->mutex_out);
         }
         ret = xcontext->funcdata.retval.buf;
