@@ -36,6 +36,10 @@
  * such as `video/x-h264,framerate=60/1`. If downstream does not request a
  * framerate, 25 frames per second are used.
  *
+ * NVFBC always captures the X display given by the `DISPLAY` environment
+ * variable. The #GstNVimageSrc:display-name property only selects the X
+ * connection used by the element, so it should name the same display.
+ *
  * ## Example pipelines
  * |[
  * gst-launch-1.0 -e nvimagesrc ! h264parse ! mp4mux ! \
@@ -524,8 +528,10 @@ gst_nvimage_src_class_init (GstNVimageSrcClass * klass)
   gc->finalize = gst_nvimage_src_finalize;
 
   g_object_class_install_property (gc, PROP_DISPLAY_NAME,
-      g_param_spec_string ("display-name", "Display", "X Display Name",
-          NULL, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
+      g_param_spec_string ("display-name", "Display",
+          "X display name, must be the same as $DISPLAY (NVFBC always "
+          "captures $DISPLAY)", NULL,
+          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 
   g_object_class_install_property (gc, PROP_SHOW_POINTER,
       g_param_spec_boolean ("show-pointer", "Show Mouse Pointer",
